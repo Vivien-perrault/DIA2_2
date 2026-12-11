@@ -1,4 +1,4 @@
-# TD 3 – Step 6: evidence of every figure on slide 3
+# TD 3: Step 6: evidence of every figure on slide 3
 
 Commands are run from the repository root. Traces: `td1/traces-td1.csv` (real, 2026-10-21) and
 `td3/traces-day-model*.csv` (replay, 2026-09-25). Prices: `td3/day-prices.csv` (Groq Developer, 2026-12-02).

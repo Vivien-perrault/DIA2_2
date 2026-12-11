@@ -1,4 +1,4 @@
-# TD 3 – Step 3: tipping point, uncertainty, limits (pair C)
+# TD 3: Step 3: tipping point, uncertainty, limits (pair C)
 
 All figures: `python td3/decision_analysis.py` on [`configuration-comparison.csv`](configuration-comparison.csv).
 Use case and costs from [`decision.md`](decision.md): customer figure, E = 200 USD per error,
@@ -16,20 +16,20 @@ A = 2 USD per abstention, n = 20 questions.
 
 ## 2. Tipping points
 
-**T1 – gpt-oss-20b alone (L1) vs escalation (L9), moving number E.**
+**T1  gpt-oss-20b alone (L1) vs escalation (L9), moving number E.**
 L1: 0.00020500 + 1/20 × E. L9: 0.00064263 + 0 × E (0 of 20 wrong, 0 of 20 no answer).
 1/20 × E = 0.00064263 − 0.00020500 → **E\* = 0.0088 USD**.
 Below one cent per error, the single small model is cheaper; above, the escalation is. Our E (200 USD)
 is 22,800 times above the tipping point, and even the internal dashboard (2 USD) is above it.
 
-**T2 – gpt-oss-120b alone (L2) vs escalation (L9).** Both are 0 of 20 wrong, so E cannot change the
+**T2  gpt-oss-120b alone (L2) vs escalation (L9).** Both are 0 of 20 wrong, so E cannot change the
 decision (the assignment's own warning). The moving number is the true error rate p of L2, assuming
 L9 makes no error: p × 200 = 0.00064263 − 0.00038723 = 0.00025540 → **p\* = 1.28 × 10⁻⁶**, i.e. one wrong
 figure every 783,000 questions. The bench cannot tell whether L2 is below this rate (see § 3): 0 of 20 only
 says p ≤ 16.1 %. The class result for the same model alone, 13 wrong out of 640 (2 %, Lecture 3 § 2), is
 15,900 times above p\*. Hence the escalation.
 
-**T3 – call cost of L9.** L9 stays cheaper than L1 as long as its calls cost less than
+**T3  call cost of L9.** L9 stays cheaper than L1 as long as its calls cost less than
 0.00020500 + 10 = **10.0002 USD per question**: the token price would have to rise 15,500-fold.
 
 **Zero-row check.** Worth its cost while the share of agreed zeros that are wrong exceeds A/E = 2/200 = **1 %**.
@@ -57,7 +57,7 @@ class data, not on our 20 questions. Rule of three: with 0 errors in n questions
 
 ## 4. Limits of this work
 
-1. **The 20 questions are not independent**: five families, and C15–C19 combine the filters of the others;
+1. **The 20 questions are not independent**: five families, and C15C19 combine the filters of the others;
    one SQL mistake on the age filter fails several questions at once.
 2. **No real traffic**: the questions are written by the teaching team, not drawn from customer requests;
    no frequency here is an error rate in production.

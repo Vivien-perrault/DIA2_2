@@ -93,6 +93,9 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
+NA_SOURCES = {}      # unpriced models: date and source of the N/A (review C, finding 2)
+
+
 def load_prices():
     prices = {}
     for r in read_csv(HERE / "day-prices.csv"):
@@ -102,6 +105,7 @@ def load_prices():
                            r["price_date"], r["price_source"])
         except ValueError:
             prices[key] = None          # N/A: no paid route of the exact same model
+            NA_SOURCES[key] = (r["price_date"], r["price_source"])
     return prices
 
 
@@ -157,9 +161,7 @@ class Line:
 def cost_line(calls, prices):
     attempts = len(calls)
     failures = sum(1 for c in calls if c["http_status"] != "200")
-    answered = [c for c in calls if c["http_status"] == "200"]
-    usage = [c for c in answered if c["tokens_prompt"] != "" and c["tokens_completion"] != ""]
-    missing_tokens = len(answered) - len(usage)     # answered call without a token measure: total N/A
+    usage = [c for c in calls if c["http_status"] == "200" and c["tokens_prompt"] != "" and c["tokens_completion"] != ""]
     unknown_network = [c for c in calls if c["http_status"] in ("", None)]
     costed = [c for c in usage if prices.get((c["provider"], c["model_requested"]))]
     tin = sum(int(c["tokens_prompt"]) for c in usage)
@@ -168,15 +170,7 @@ def cost_line(calls, prices):
     for c in costed:
         pin, pout, _, _ = prices[(c["provider"], c["model_requested"])]
         subtotal += (int(c["tokens_prompt"]) * pin + int(c["tokens_completion"]) * pout) / 1_000_000
-    complete = len(costed) == len(usage) and not missing_tokens and not unknown_network
-    if complete:
-        known = f"{subtotal:.7f}"
-    elif costed:
-        known = f"{subtotal:.7f} (known subtotal, {len(costed)}/{len(usage)} calls)"
-    else:                                           # nothing priced: no subtotal at all, never a zero
-        known = f"N/A (no costed call, 0/{len(usage)} calls)"
-    if missing_tokens:
-        known += f"; {missing_tokens} answered call(s) without token counters"
+    complete = len(costed) == len(usage) and not unknown_network
     # real spend: native cost when given, else 0 only with free-plan evidence, refused calls cost 0
     evidence = set()
     for c in calls:
@@ -197,10 +191,10 @@ def cost_line(calls, prices):
         "costed_attempts": len(costed),
         "coverage": f"{len(costed)}/{len(usage)}" if usage else "N/A (no answered call)",
         "input_tokens": tin, "output_tokens": tout,
-        # 0 only when every attempt was refused (no answered call, no token billed); otherwise N/A if incomplete
-        "api_equivalent_usd_ex_tax": (f"{subtotal:.7f}" if complete and usage
-                                      else "0.0000000" if complete and not answered else "N/A"),
-        "known_subtotal_usd_ex_tax": known,
+        "api_equivalent_usd_ex_tax": f"{subtotal:.7f}" if complete and usage else ("0.0000000" if not usage else "N/A"),
+        "known_subtotal_usd_ex_tax": (f"N/A (0/{len(usage)} calls costed)" if usage and not costed else
+                                      f"{subtotal:.7f} (known subtotal, {len(costed)}/{len(usage)} calls)"
+                                      if not complete else f"{subtotal:.7f}"),
         "api_equivalent_per_question_usd_ex_tax": (f"{subtotal / N_QUESTIONS:.8f}" if complete
                                                    else "N/A"),
         "actual_spend_usd_ex_tax": "0",
@@ -266,6 +260,8 @@ def build(modified=False, details=False):
         cost = cost_line(calls, prices)
         priced = sorted({prices[m][2] for m in models_used if prices.get(m)})
         sources = sorted({prices[m][3] for m in models_used if prices.get(m)})
+        na_notes = sorted(f"{m[1]} N/A as of {NA_SOURCES[m][0]} ({NA_SOURCES[m][1]})"
+                          for m in models_used if not prices.get(m) and m in NA_SOURCES)
         unpriced = sorted(m[1] for m in models_used if not prices.get(m))
         natures = {("replay" if c.get("nature") == "replay" else "real") for c in calls
                    if c["http_status"] == "200"}
@@ -293,8 +289,8 @@ def build(modified=False, details=False):
                "threshold": f"{k} of {len(panel)}" if kind == "quorum" else
                "2 of 2, else 2 of 3 after the third call" if kind == "escalation" else ("single" if kind == "single" else "first available"),
                "nature": nature, **{c: cost[c] for c in cost if not c.startswith("_")}, **outcome,
-               "price_date": "; ".join(priced) if priced else "N/A",
-               "price_source": ("day-prices.csv (" + "; ".join(sources) + ")") if sources else "day-prices.csv: N/A",
+               "price_date": "; ".join(priced + [f"N/A ({n.split(' as of ')[1].split(' ')[0]})" for n in na_notes]) or "N/A",
+               "price_source": "day-prices.csv: " + "; ".join((["paid routes " + ", ".join(sources)] if sources else []) + na_notes),
                "trace_file": "; ".join(trace_files), "limitations": " | ".join(limits) or "none beyond the general limits"}
         out.append(row)
         if details:

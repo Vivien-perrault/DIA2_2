@@ -103,18 +103,18 @@ def slide1(prs, last, refs, prices):
             elif r and r["verdict"] == "incorrect":
                 row.append("✗"); fills[(i, j)] = BAD
             else:
-                row.append("–"); fills[(i, j)] = NONE
+                row.append("-"); fills[(i, j)] = NONE
         row.append(f"{right}/20")
         data.append(row)
     table(s, 0.4, 1.3, 12.5, 2.4, data, col_w=[1.9] + [0.48] * 20 + [1.0], size=10, fills=fills)
     textbox(s, 0.4, 3.85, 6.3, 3.2, [
         "Cause of the failures (TD 1 verification notes)",
-        "• Period (C01, C04–C07, C20) and product lists (C03, C12–C14): 6/6 models right.",
+        "• Period (C01, C04-C07, C20) and product lists (C03, C12-C14): 6/6 models right.",
         "• Age filters fail: C10 age at the order (north-mini-code and qwen miss the orders "
         "placed before the 26th birthday in the next calendar year: 119,410 vs 558,980).",
         "• C02: three different wrong WHERE clauses all return 0 (empty filter + COALESCE).",
         "• Day model: wrong on C18 (25,290 vs 62,480) and C19 (0 vs 1,990), both age filters.",
-        "• – = invalid SQL (north-mini-code C09, dots C10, C15).",
+        "• - = invalid SQL (north-mini-code C09, dots C10, C15).",
     ], size=11, bold_first=True)
     pr = [["model", "paid route of the same model", "input $/M", "output $/M", "date"]]
     for p in prices:

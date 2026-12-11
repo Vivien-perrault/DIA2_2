@@ -1,4 +1,4 @@
-# TD 3 – Step 2: the decision (pair B)
+# TD 3: Step 2: the decision (pair B)
 
 Sub-group DIA2_2, 11 December 2026. Every figure below is read from
 [`configuration-comparison.csv`](configuration-comparison.csv) (built by `python td3/config_table.py`)

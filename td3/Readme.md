@@ -1,4 +1,4 @@
-# TD 3 – Quantifying and deciding
+# TD 3: Quantifying and deciding
 
 Sub-group **DIA2_2** (Majeure DIA, ESILV). Session 3, 11 December 2026.
 Assignment: [enonce-td3-en.md](enonce-td3-en.md) · cost method: [methode-cout-en.md](methode-cout-en.md) ·

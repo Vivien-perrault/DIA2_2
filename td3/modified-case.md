@@ -23,7 +23,7 @@ in n and does not vote; the routing rule keeps its text and uses its fallback (b
 |---|---|---:|---:|---:|---|---:|---:|---:|---|
 | L1 | gpt-oss-20b alone | 22 | 2 | 20 | 20/20 | 0.0041001 | 0.00020500 | 0 | 19 / 1 / 0 |
 | L2 | gpt-oss-120b alone | 20 | 20 | 0 | N/A (no answered call) | 0.0000000 | 0.00000000 | 0 | 0 / 0 / 20 |
-| L3 | day model alone | 20 | 0 | 20 | 0/20 | N/A (known subtotal 0, 0/20) | N/A | 0 (replay) | 18 / 2 / 0 |
+| L3 | day model alone | 20 | 0 | 20 | 0/20 | N/A (0/20 calls costed) | N/A | 0 (replay) | 18 / 2 / 0 |
 | L4 | TD 2 quorum 2-of-3 | 60 | 20 | 40 | 20/40 | N/A (known subtotal 0.0211104, 20/40) | N/A | 0 | 12 / 1 / 7 |
 | L5 | day quorum 2-of-3 | 62 | 22 | 40 | 20/40 | N/A (known subtotal 0.0041001, 20/40) | N/A | 0 | 17 / 0 / 3 |
 | L6 | TD 2 routing rule (dashboard variant) | 27 | 7 | 20 | 10/20 | N/A (known subtotal 0.0054452, 10/20) | N/A | 0 | 20 / 0 / 0 |
