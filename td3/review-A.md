@@ -140,10 +140,10 @@ Every value matches `td1/reference-td1.csv`, except L1 on C02: gpt-oss-20b retur
 | Finding | Fix | Commit | Author |
 |---|---|---|---|
 | 1 | none needed (confirmation) | n/a | n/a |
-| 2 | to do by pair B: give 0.20064263 as the total of the recommended configuration (line 70) or add the checked row in § 2 | _pending, pair B_ | _pair B_ |
-| 3 | to do by pair B: add the abstention part, with its assumption, next to the annual projection | _pending, pair B_ | _pair B_ |
-| 4 | to do by pair B: "about 49,000 times" | _pending, pair B_ | _pair B_ |
-| 5 | to do by pair B: write (0/20) × 200 + (0/20) × 2 | _pending, pair B_ | _pair B_ |
-| 6 | optional, pair B: print the number of members called (2 or 3) for escalation lines | _pending, pair B_ | _pair B_ |
+| 2 | line 70 now gives 0.00064263 as the total before the check and 0.20064263 as the total of the recommended configuration | `79c3177` | Nazim Bougadoum |
+| 3 | 9,600 USD analyst part added next to the 30.85 USD, with its assumption (2 of 20 zero results) | `79c3177` | Nazim Bougadoum |
+| 4 | "about 49,000 times" (10 / 0.000205 = 48,780) | `79c3177` | Nazim Bougadoum |
+| 5 | written (0/20) × 200 + (0/20) × 2 | `79c3177` | Nazim Bougadoum |
+| 6 | `--details` now prints the members called and their values for escalation lines (C02: `[3 called: 590320, 0, 590320]`) | `165e7ea` | Nazim Bougadoum |
 
 Commit after the review: `dd139d2` ("td3: review A: recomputation of L1, L9 and the zero-row total, findings"); commit before the review: `63147b4` (both hashes after `git pull --rebase`).
