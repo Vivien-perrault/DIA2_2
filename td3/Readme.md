@@ -75,6 +75,21 @@ Trace line `groq:openai/gpt-oss-120b:C11` of [../td1/traces-td1.csv](../td1/trac
   repository and it was not read again online (no network call in TD 3). **Open point**: add a dated capture to
   `td3/evidence/` so the 0.33 / 0.71 and 0.17 / 0.36 prices can be checked.
 
+## Independent recomputation (11 December 2026)
+
+L1, L2 and L8 were recomputed from `td1/traces-td1.csv` with a throwaway script that does not import
+`config_table.py` (own 2-of-3 majority for L8). Attempts, access failures, input/output tokens, API equivalent,
+cost per question and right/wrong/no answer all match the table:
+
+| Line | Attempts | Failures | Input / output tokens | API equivalent, USD | Per question, USD | R / W / N |
+|---|---:|---:|---|---:|---:|---|
+| L1 | 22 | 2 | 12,814 / 5,338 | 0.0041001 | 0.00020500 | 19 / 1 / 0 |
+| L2 | 20 | 0 | 12,814 / 4,952 | 0.0077445 | 0.00038723 | 20 / 0 / 0 |
+| L8 | 62 | 2 | 38,226 / 13,048 | 0.0329550 | 0.00164775 | 20 / 0 / 0 |
+
+Reasoning tokens (3,255, 2,859 and 6,114) are never above `tokens_completion` on any Groq row: they are already
+inside the output and are not added.
+
 ## Counting rules used
 
 - `attempts`: every call, retries and every quorum member included; refused calls (429, 404) are attempts and
