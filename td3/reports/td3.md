@@ -67,9 +67,9 @@ dans sa seule variante tableau de bord, deux premiers membres de L9 sur le même
 
 | Binôme | Rôle | Membres |
 |---|---|---|
-| A | coûts, jetons, couverture, deux colonnes ; tableau modifié | _à compléter_ |
-| B | résultats, modèle du jour, décision ; décision du cas modifié | _à compléter_ |
-| C | formules, bascule, intervalle, limites ; preuves de la slide 3 | _à compléter_ |
+| A | coûts, jetons, couverture, deux colonnes ; tableau modifié | Nazim Bougadoum  /  Baptiste Marseille / Akihito Raffin |
+| B | résultats, modèle du jour, décision ; décision du cas modifié | Ismael Wane  / Chandra Sukumar / Adrien Bernard / Nesrine Aissa|
+| C | formules, bascule, intervalle, limites ; preuves de la slide 3 | Baudouin Parent / Vivient Perrault / Antonin Charron |
 
 Un assistant de code a été utilisé pour écrire les scripts et une première version des documents ; chaque chiffre est
 regénéré par les scripts et doit être revérifié par le sous-groupe (relectures A, B, C).
