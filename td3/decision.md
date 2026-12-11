@@ -94,5 +94,5 @@ caught it, but nothing guarantees it next time). This is why the zero-row check 
 
 | Use case | E (assumed) | Choice |
 |---|---:|---|
-| Internal dashboard | 2 USD | L9 still wins against L1 (E\* = 0.0088 USD, `analysis.md`); L6 (routing rule) is admissible there but its total is N/A because north-mini-code has no paid price. |
+| Internal dashboard | 2 USD | L9 **without the zero-row check** still wins against L1: 0.00064263 against 0.00020500 + 1/20 × 2 = 0.10020500 USD per question (E\* = 0.0088 USD, `analysis.md`). The zero-row check is dropped for this use: with E = A = 2 USD its threshold A/E is 100 %, so it never pays, and with it L9 would cost 0.20064263, more than L1. L6 (routing rule) is admissible there but its total is N/A because north-mini-code has no paid price. |
 | Amount paid to a partner | 50,000 USD | L9 + reference query by an analyst + second-person review before payment (policy P5): a model figure is never paid without it. |
