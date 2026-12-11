@@ -10,7 +10,7 @@ The [day's specification](https://storage.googleapis.com/docs.g.quanticfactory.i
 | Routing | L6 keeps the TD 2 order. On C10 and C15 through C19, count the constructed 120b refusal and the calls to the 20b fallback, including the TD 1 retry on C19. A deferral or abstention would produce no answer today. |
 | Unaffected configurations | L1 and L3 never call 120b and keep their original rows. |
 
-L6 measures calls and replayed answers for the internal dashboard. The TD 2 rule requires a deterministic age check for dashboard C10, including on fallback. Customer and payout use retain the checks in [the TD 2 routing rule](../td2/reports/td2.md#31-r?gle-de-routage). L6 does not model their execution or cost.
+L6 measures calls and replayed answers for the internal dashboard. The TD 2 rule requires a deterministic age check for dashboard C10, including on fallback. Customer and payout use retain the checks in [the TD 2 routing rule](../td2/atelier-routage-new.py). L6 does not model their execution or cost.
 
 The [baseline table](configuration-comparison.csv) was introduced by `3d51216`. Upstream commit `8ce3c90` changed the L3 subtotal to N/A in both tables because no call has a dated price. Upstream commit `4e8ad7d` added dated sources for unavailable prices and updated price provenance in both tables. Both commits precede 15:30 in the available history. The [modified table](modified-case-table.csv) uses the same columns.
 
@@ -53,38 +53,34 @@ Same use case (figure displayed to the customer), same E = 200 USD and A = 2 USD
 |---|---:|---:|---:|---:|
 | L1 gpt-oss-20b alone | 0.00020500 | 1 of 20 × 200 = 10.0000 | 0 | **10.00020500** |
 | L2 gpt-oss-120b alone | 0.00000000 | 0 | 20 of 20 × 2 = 2.0000 | **2.00000000** |
+| L3 day model alone | N/A | 2 of 20 ? 200 = 20.0000 | 0 | **N/A** |
 | L4 TD 2 quorum | N/A | 1 of 20 × 200 = 10.0000 | 7 of 20 × 2 = 0.7000 | **N/A** |
 | L5 day quorum | N/A | 0 | 3 of 20 × 2 = 0.3000 | **N/A** (and not deployable) |
+| L6 TD 2 routing (dashboard) | N/A | 0 | 0 | **N/A** |
+| L7 exploratory quorum | N/A | 1 of 20 ? 200 = 10.0000 | 6 of 20 ? 2 = 0.6000 | **N/A** |
 | L8 priced quorum | 0.00126052 | 0 | 5 of 20 × 2 = 0.5000 | **0.50126052** |
 | L9 escalation | 0.00126052 | 0 | 5 of 20 × 2 = 0.5000 | **0.50126052** |
 
-**Recommendation: keep L9**, which now degenerates into "gpt-oss-20b and qwen3.8-27b must agree"
-(the 120b call is refused, so the escalation call to qwen is always made). Checks unchanged: sandbox,
-agreement 2 values out of the 2 answering members, zero-row check, abstention → analyst. It is the
-only complete line with 0 of 20 wrong. Do **not** replace gpt-oss-120b by an unmeasured model
-(policy P9: not measured = not eligible); the day model would be the natural candidate but no endpoint
-serves it. With the zero-row check (fires on C06 and C14 here too), the total becomes 0.70126052 USD.
+**Recommendation: keep L9** for the customer figure. L8 and L9 tie at USD 0.50126052 per question with 15 correct answers and zero wrong answers. The initial L9 pair lacks two matching answers on all 20 questions, so Qwen is always called and the remaining two members must agree. Keep the SQL sandbox and deterministic zero-row check. Disagreement or a flagged zero routes the question to the analyst. The [TD 1 traces](../td1/traces-td1.csv) show accepted zeros on C06 and C14 both before and after the withdrawal, so the check adds two analyst reviews per 20 questions, or USD 0.20 per question. With the check, L9 costs USD 0.70126052 per question. Any replacement must meet the measured eligibility rule P9.
 
 ## 3. The difference, line by line
 
-| Line | What changes | Why |
-|---|---|---|
-| L1 | nothing | never calls gpt-oss-120b |
-| L2 | attempts 20 → 20, access failures 0 → 20, known usage 20 → 0, cost 0.0077445 → 0 USD, right 20 → 0, no answer 0 → 20 | every call refused with 404 (cost 0, the 404 is the proof) |
-| L3 | nothing | never calls gpt-oss-120b |
-| L4 | access failures 0 → 20, known usage 60 → 40, coverage 40/60 → 20/40, known subtotal 0.0288549 → 0.0211104, right 16 → 12, wrong 1 → 1 (C10 still: north-mini-code and qwen agree on 119,410), no answer 3 → 7 (+C02, C08, C09, C11) | the two remaining members must agree; north-mini-code is wrong on every age-at-date question |
-| L5 | access failures 2 → 22, known usage 60 → 40, coverage 40/60 → 20/40, known subtotal 0.0118446 → 0.0041001, right 20 → 17, no answer 0 → 3 (C02, C18, C19) | gpt-oss-20b and the day model must agree; each is wrong on a different question |
-| L6 | attempts 20 → 27, access failures 0 → 7 (6 × 404 + 1 × 429 of gpt-oss-20b on C19), known subtotal 0.0069541 → 0.0054452; right stays 20 | the rule sends F2b and combinations (C10, C15-C19) to gpt-oss-120b; its fallback gpt-oss-20b is right on all six in TD 1 |
-| L7 | access failures 2 → 22, known usage 100 → 80, right 16 → 13, wrong 1 → 1 (C02 at 0, three votes), no answer 3 → 6 (+C08, C09, C19) | k = 3 out of 4 remaining voters is harder to reach |
-| L8 | access failures 2 → 22, known usage 60 → 40, cost 0.0329550 → 0.0252105 USD, right 20 → 15, no answer 0 → 5 (C02, C10, C15, C17, C19) | gpt-oss-20b and qwen disagree on these five |
-| L9 | attempts 43 → 62, access failures 2 → 22, known usage 41 → 40, cost 0.0128526 → 0.0252105 USD, right 20 → 15, no answer 0 → 5 | qwen is now called on every question; same decisions as L8 |
+The arrows compare the baseline and modified CSVs. The case IDs refer to [TD 1 traces](../td1/traces-td1.csv), with [the day-model replay](traces-day-model.csv) also used for L3 and L5. Each outcome is right / wrong / no answer. API costs use the [day's prices](day-prices.csv).
 
-**Does the recommendation change?** No: L9 stays the cheapest complete configuration with 0 of 20 wrong
-(L2 becomes useless, L1 keeps its wrong C02). What changes is the service: 5 of 20 questions now go
-to the analyst.
+| Line | Attempts / access failures | Coverage and API-equivalent USD | Outcomes | Trace explanation |
+|---|---|---|---|---|
+| L1 | 22 / 2 throughout | 20/20, 0.0041001 throughout | 19 / 1 / 0 throughout | 20b runs alone. Its 429s are C19 and C20, and C02 remains wrong (0 vs 590,320). |
+| L2 | 20 / 0 ? 20 / 20 | 20/20 ? N/A (no answered call); 0.0077445 ? 0 | 20 / 0 / 0 ? 0 / 0 / 20 | Replace the historical 120b calls with one constructed 404 per case. |
+| L3 | 20 / 0 throughout | 0/20; total and known subtotal N/A throughout | 18 / 2 / 0 throughout | The day model uses its own replay. It is wrong on C18 and C19. |
+| L4 | 60 / 0 ? 60 / 20 | 40/60 ? 20/40; total N/A, known subtotal 0.0288549 ? 0.0211104 | 16 / 1 / 3 ? 12 / 1 / 7 | New abstentions on C02, C08, C09 and C11. The remaining members both return 119,410 on C10, against 558,980 in the reference. |
+| L5 | 62 / 2 ? 62 / 22 | 40/60 ? 20/40; total N/A, known subtotal 0.0118446 ? 0.0041001 | 20 / 0 / 0 ? 17 / 0 / 3 | The 20b C02 value and the day model's C18 and C19 values cause the three disagreements. |
+| L6 | 20 / 0 ? 27 / 7 | 10/20 throughout; total N/A, known subtotal 0.0069541 ? 0.0054452 | 20 / 0 / 0 throughout | Six constructed 404s on C10 and C15 through C19, plus the recorded 20b C19 429. The fallback's six successful values match the reference. |
+| L7 | 102 / 2 ? 102 / 22 | 60/100 ? 40/80; total N/A, known subtotal 0.0329550 ? 0.0252105 | 16 / 1 / 3 ? 13 / 1 / 6 | C08, C09 and C19 newly fall below three votes. On C02, 20b, north-mini-code and Dots still agree on the wrong value, 0. |
+| L8 | 62 / 2 ? 62 / 22 | 60/60 ? 40/40; 0.0329550 ? 0.0252105 | 20 / 0 / 0 ? 15 / 0 / 5 | 20b and Qwen disagree on C02, C10, C15, C17 and C19. |
+| L9 | 43 / 2 ? 62 / 22 | 41/41 ? 40/40; 0.0128526 ? 0.0252105 | 20 / 0 / 0 ? 15 / 0 / 5 | Qwen is called on all 20 questions after the withdrawal, up from just C02. Its answers and 20b's now produce the same outcomes as L8. |
 
-**Cost of the withdrawal per question** = new total − first total = 0.50126052 − 0.00064263 =
-**0.50061789 USD per question** (without the zero-row check, which adds 0.20 USD on both sides). Almost all of it
-is abstention cost (5 of 20 × 2 USD); the call cost rises by 0.00061789 USD because qwen, the most expensive
-member, is now called every time. On 48,000 requests a year this is about 24,000 USD of analyst time
-(computed under these assumptions, not measured).
+The recommendation stays L9. Five additional questions out of 20 go to the analyst.
+
+**Cost of the withdrawal per question** = 0.50126052 ? 0.00064263 = **0.50061789 USD**. The first term includes 0.50 USD in abstention cost (5 / 20 ? 2 USD). The API-equivalent increase is 0.00061789 USD per question. The zero-row check adds 0.20 USD on each side, so the difference also equals 0.70126052 ? 0.20064263.
+
+**At 48,000 requests per year**, the projected total increase is **24,029.66 USD** using the displayed per-question delta. It comprises 24,000 USD for 12,000 additional analyst reviews and 29.66 USD in API-equivalent cost. These figures are projections under the stated assumptions.
