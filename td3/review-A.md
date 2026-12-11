@@ -146,4 +146,6 @@ Every value matches `td1/reference-td1.csv`, except L1 on C02: gpt-oss-20b retur
 | 5 | written (0/20) × 200 + (0/20) × 2 | `e0f266a` | Nazim Bougadoum |
 | 6 | `--details` now prints the members called and their values for escalation lines (C02: `[3 called: 590320, 0, 590320]`) | `cf8bfba` | Nazim Bougadoum |
 
+Fixes checked by the reviewers on `3ccda95`: `decision.md` lines 46 and 70 to 75 carry fixes 2 to 5 (48,000 × 0.20 = 9,600 USD; 30.85 / (30.85 + 9,600) = 0.32 %, written "about 0.3 %"); `python td3/config_table.py --details` prints `C02 ... [3 called: 590320, 0, 590320]` for L9 (fix 6). After `cf8bfba` the figures are unchanged: L1 0.00020500 per question (19/1/0), L9 0.00064263 per question (20/0/0, 43 attempts, 41/41 costed); only the L9 label in `configuration-comparison.csv` was reworded.
+
 Commit after the review: `dd139d2` ("td3: review A: recomputation of L1, L9 and the zero-row total, findings"); commit before the review: `63147b4` (both hashes after `git pull --rebase`).
