@@ -197,7 +197,9 @@ def cost_line(calls, prices):
         "costed_attempts": len(costed),
         "coverage": f"{len(costed)}/{len(usage)}" if usage else "N/A (no answered call)",
         "input_tokens": tin, "output_tokens": tout,
-        "api_equivalent_usd_ex_tax": f"{subtotal:.7f}" if complete and usage else ("0.0000000" if not usage else "N/A"),
+        # 0 only when every attempt was refused (no answered call, no token billed); otherwise N/A if incomplete
+        "api_equivalent_usd_ex_tax": (f"{subtotal:.7f}" if complete and usage
+                                      else "0.0000000" if complete and not answered else "N/A"),
         "known_subtotal_usd_ex_tax": known,
         "api_equivalent_per_question_usd_ex_tax": (f"{subtotal / N_QUESTIONS:.8f}" if complete
                                                    else "N/A"),
