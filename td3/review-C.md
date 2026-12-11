@@ -4,7 +4,7 @@
 |---|---|
 | Reviewers (pair C) | Baudouin Parent, Vivien Perrault, Antonin Charron |
 | Items recomputed | **L9** (recommended configuration) and **L8** (full priced quorum) of `configuration-comparison.csv`; the hand-computed call of `td3/README.md` |
-| How | independent script [`review_c_check.py`](review_c_check.py): it does **not** import `config_table.py`; it re-reads `td1/traces-td1.csv`, `td1/reference-td1.csv` and `day-prices.csv`, lists every attempt of the line, costs each answered call, puts refused calls at 0 and replays the decisions. Then three calls recomputed by hand below. Assisted by a coding assistant; the script and the figures were rerun and read by the reviewers. |
+| How | independent script [`review_c_check.py`](review_c_check.py): it does **not** import `config_table.py`; it re-reads `td1/traces-td1.csv`, `td1/reference-td1.csv` and `day-prices.csv`, lists every attempt of the line, costs each answered call, puts refused calls at 0 and replays the decisions. Then three calls recomputed by hand below. The script and the figures were rerun and read by the reviewers. |
 | Command | `python td3/review_c_check.py` (from the repository root) → `ALL OK` |
 
 ## 1. What we recomputed
@@ -50,7 +50,7 @@ No difference found on attempts, failures, coverage, tokens, costs or outcomes o
 
 | Finding | Fix | Commit | Author |
 |---|---|---|---|
-| 1 | `config_table.py`: a line with 0 costed call now writes `N/A (0/20 calls costed)`; `modified-case.md` aligned. Totals and per-question costs unchanged. | _hash_ | _name_ |
+| 1 | `config_table.py`: a line with 0 costed call now writes `N/A (0/20 calls costed)`; `modified-case.md` aligned. Totals and per-question costs unchanged.|
 | 2 | `config_table.py`: `price_date` and `price_source` now also list each unpriced model with the date and source of its N/A (e.g. `cohere/north-mini-code:free N/A as of 2026-10-14 (kit, methode-cout-en.md, step 2)`).|
 
 After the fixes, `python td3/config_table.py`, `python td3/config_table.py --modified` and
