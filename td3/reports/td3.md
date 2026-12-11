@@ -18,8 +18,14 @@ rejouées du modèle du jour et les prix du jour. Vue d'ensemble et commandes : 
 
 ## 1. Étape 1: Le tableau des configurations
 
-- Prix : `day-prices.csv` (Groq Developer, 2 décembre 2026). Les prix du kit du 5 octobre sont faux pour la séance
-  (gpt-oss-120b 0,15 → 0,33 USD/M en entrée, 0,60 → 0,71 en sortie ; gpt-oss-20b 0,075 → 0,17 et 0,30 → 0,36).
+- Prix : `day-prices.csv` (Groq Developer, 2 décembre 2026). Les prix du kit du 5 octobre sont remplacés pour la séance
+  (gpt-oss-120b 0,15 → 0,33 USD/M en entrée, 0,60 → 0,71 en sortie ; gpt-oss-20b 0,075 → 0,17 et 0,30 → 0,36 ;
+  qwen3.8-27b inchangé à 0,80 / 4,00).
+- Vérification des prix (11 décembre 2026) : les colonnes `kit_*` de `day-prices.csv` reprennent exactement
+  `methode-cout-en.md` étape 2 (5 octobre 2026), et les deux routes N/A (north-mini-code, dots) gardent la date et la
+  source du kit (14 octobre 2026). **Écart signalé** : les prix du 2 décembre citent `console.groq.com/docs/models`
+  mais aucune copie datée de cette page n'est dans le dépôt ; ils n'ont pas été relus en ligne (pas d'appel réseau
+  pendant le TD 3). **À compléter** : capture datée de la page dans `td3/evidence/`.
 - North-mini-code, Dots et le modèle du jour n'ont pas de route payante documentée du même modèle : leurs appels
   ne sont pas chiffrés (N/A), la configuration est N/A avec sa couverture et un sous-total connu étiqueté.
 - Les 2 refus 429 de gpt-oss-20b (C19, C20) sont des tentatives et des échecs d'accès, à 0 token et 0 USD.

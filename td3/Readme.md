@@ -67,6 +67,14 @@ Trace line `groq:openai/gpt-oss-120b:C11` of [../td1/traces-td1.csv](../td1/trac
 - Real spend of this call: **0 USD** (Groq Free plan, `cost_native` empty in the raw trace; evidence in the table).
 - At the kit price of 5 October 2026 (0.15 / 0.60) the same call would give 0.00029880 USD: the old price is not used.
 
+## Price check (11 December 2026)
+
+- The `kit_*` columns of `day-prices.csv` match `methode-cout-en.md` step 2 (Groq Developer, 5 October 2026):
+  120b 0.15 / 0.60, 20b 0.075 / 0.30, qwen 0.80 / 4.00. North-mini-code and Dots stay N/A (14 October 2026).
+- The day prices (2 December 2026) cite `console.groq.com/docs/models`, but no dated copy of that page is in the
+  repository and it was not read again online (no network call in TD 3). **Open point**: add a dated capture to
+  `td3/evidence/` so the 0.33 / 0.71 and 0.17 / 0.36 prices can be checked.
+
 ## Counting rules used
 
 - `attempts`: every call, retries and every quorum member included; refused calls (429, 404) are attempts and
