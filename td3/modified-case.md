@@ -30,6 +30,21 @@ The [baseline table](configuration-comparison.csv) was introduced by `3d51216`. 
 | L8 | priced quorum 2-of-3 | 62 | 22 | 40 | 40/40 | 0.0252105 | 0.00126052 | 0 | 15 / 0 / 5 |
 | L9 | escalation of L8 | 62 | 22 | 40 | 40/40 | 0.0252105 | 0.00126052 | 0 | 15 / 0 / 5 |
 
+### Trace arithmetic for L2, L6, L8 and L9
+
+Use [TD 1 traces](../td1/traces-td1.csv) grouped by model and case. Count each recorded attempt separately, retaining the final successful answer after a retry. Sum `tokens_prompt` and `tokens_completion` for HTTP 200 rows. Compare accepted values with the trace's `reference` field. Cost each priced model's token sums using [day-prices.csv](day-prices.csv): (input tokens ? input rate + output tokens ? output rate) / 1,000,000.
+
+- **L2.** Replace the 20 scheduled 120b calls (C01 through C20) with 20 constructed refusals. Each contributes zero tokens and zero USD, and each question abstains.
+- **L6.** North-mini-code answers C01, C03 through C07, C12 through C14 and C20 (5,574 input / 764 output tokens, unpriced). Qwen answers C02, C08, C09 and C11 (2,460 / 516, USD 0.00403200). The six constructed 120b refusals lead to six successful 20b answers on C10 and C15 through C19 (3,902 / 2,083, USD 0.00141322), plus the recorded 20b 429 before success on C19. All 20 returned values match the reference. The priced subtotal is USD 0.00544522 across 10 of 20 usage rows.
+- **L8 and L9.** Each has 20 constructed 404s, 22 attempts from 20b (including the C19 and C20 429s) and 20 Qwen attempts. The 20b successful calls contribute 12,814 / 5,338 tokens and USD 0.00410006. Qwen contributes 12,598 / 2,758 and USD 0.02111040. Their values disagree on C02, C10, C15, C17 and C19. The other 15 pairs agree with the reference. The total is USD 0.02521046, or USD 0.001260523 per question before rounding.
+
+| Line | Attempts / failures, recalculated / CSV | Input / output tokens, recalculated / CSV | USD, recalculated / CSV | Right / wrong / no answer, recalculated / CSV |
+|---|---|---|---|---|
+| L2 | 20 / 20 = 20 / 20 | 0 / 0 = 0 / 0 | 0 = 0.0000000 | 0 / 0 / 20 = 0 / 0 / 20 |
+| L6 | 27 / 7 = 27 / 7 | 11,936 / 3,363 = 11,936 / 3,363 | 0.00544522 rounds to 0.0054452 (known subtotal), total N/A in both | 20 / 0 / 0 = 20 / 0 / 0 |
+| L8 | 62 / 22 = 62 / 22 | 25,412 / 8,096 = 25,412 / 8,096 | 0.02521046 rounds to 0.0252105 | 15 / 0 / 5 = 15 / 0 / 5 |
+| L9 | 62 / 22 = 62 / 22 | 25,412 / 8,096 = 25,412 / 8,096 | 0.02521046 rounds to 0.0252105 | 15 / 0 / 5 = 15 / 0 / 5 |
+
 ## 2. The new decision
 
 Same use case (figure displayed to the customer), same E = 200 USD and A = 2 USD.
