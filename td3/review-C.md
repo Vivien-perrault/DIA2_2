@@ -50,8 +50,9 @@ No difference found on attempts, failures, coverage, tokens, costs or outcomes o
 
 | Finding | Fix | Commit | Author |
 |---|---|---|---|
-| 1 | `config_table.py`: a line with 0 costed call now writes `N/A (0/20 calls costed)`; `modified-case.md` aligned. Totals and per-question costs unchanged.|
-| 2 | `config_table.py`: `price_date` and `price_source` now also list each unpriced model with the date and source of its N/A (e.g. `cohere/north-mini-code:free N/A as of 2026-10-14 (kit, methode-cout-en.md, step 2)`).|
+| 1 | `config_table.py`: a line with 0 costed call now writes `N/A (0/20 calls costed)`; `modified-case.md` aligned. Totals and per-question costs unchanged. | `4e8ad7d` | Baudouin Parent |
+| 2 | `config_table.py`: `price_date` and `price_source` now also list each unpriced model with the date and source of its N/A (e.g. `cohere/north-mini-code:free N/A as of 2026-10-14 (kit, methode-cout-en.md, step 2)`). | `4e8ad7d` | Baudouin Parent |
+| 3 | not fixable in code: needs a dated capture of the Groq billing page (Free plan) in `td3/evidence/` | _pending, Nazim_ | _pair A_ |
 
 After the fixes, `python td3/config_table.py`, `python td3/config_table.py --modified` and
 `python td3/review_c_check.py` were rerun: same numbers, `ALL OK`.
