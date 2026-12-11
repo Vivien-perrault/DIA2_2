@@ -146,4 +146,4 @@ Every value matches `td1/reference-td1.csv`, except L1 on C02: gpt-oss-20b retur
 | 5 | to do by pair B: write (0/20) × 200 + (0/20) × 2 | _pending, pair B_ | _pair B_ |
 | 6 | optional, pair B: print the number of members called (2 or 3) for escalation lines | _pending, pair B_ | _pair B_ |
 
-Commit after the review: the commit "td3: review A: recomputation of L1, L9 and the zero-row total, findings" that follows `58f9b0a` (a commit cannot contain its own hash; see `git log -- td3/review-A.md`).
+Commit after the review: `dd139d2` ("td3: review A: recomputation of L1, L9 and the zero-row total, findings"); commit before the review: `63147b4` (both hashes after `git pull --rebase`).
