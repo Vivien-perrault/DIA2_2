@@ -43,7 +43,7 @@ it is never added to these amounts.
 
 ## 3. Reading
 
-- **One wrong figure costs 50,000 times the calls.** For L1, the single wrong answer on C02 (value 0,
+- **One wrong figure costs about 49,000 times the calls** (10 / 0.000205 = 48,780). For L1, the single wrong answer on C02 (value 0,
   reference 590,320) weighs 10 USD per question; its calls weigh 0.0002 USD. In this use case the
   decision is driven by the error part, not by the token price.
 - **L3, L4, L7 are excluded on their error part alone** (10 to 20 USD per question), whatever their N/A call cost.
@@ -67,8 +67,12 @@ it is never added to these amounts.
 deliver only a value reached by 2 of the 3 (vote `vote_k_sur_n`, k = 2); otherwise abstain and pass the
 question to the analyst.
 
-**Total cost per question on the bench: 0.00064263 USD** (calls) + 0 of 20 × 200 + 0 of 20 × 2.
-API-equivalent for 48,000 requests a year: 30.85 USD (calls only, 41/41 calls costed).
+**Total cost per question on the bench, before the zero-row check: 0.00064263 USD** (calls) + (0/20) × 200 + (0/20) × 2.
+With the mandatory zero-row check (point 3 below), the total of the recommended configuration is
+**0.20064263 USD per question**.
+API-equivalent for 48,000 requests a year: 30.85 USD (calls only, 41/41 calls costed). Adding the analyst part of the
+zero-row check gives 48,000 × 0.20 = 9,600 USD a year, **under the assumption** that zero results keep the share
+seen on the bench (2 of 20); this is not a measured rate. The calls are about 0.3 % of the total.
 Real spend during the TD: 0 USD.
 
 **Checks before delivery (also applied when a member is refused and the fallback is used):**
