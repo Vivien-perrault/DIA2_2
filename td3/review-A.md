@@ -7,8 +7,8 @@ Pair A (costs) recomputes **one decision of pair B**: a line of the decision tab
 
 | Field | Content |
 |---|---|
-| Reviewers | _names_ |
-| Reviewed commit (before) | _hash_ |
+| Reviewers | Nazim Bougadoum, Baptiste Marseille, Akihito Raffin |
+| Reviewed commit (before) | `4e8ad7db8d66b3255109c45d2c2a156115bf1ebd` (`4e8ad7d`, "Review C") |
 | Item recomputed | _line / figure_ |
 | How (command or hand computation) | _…_ |
 | Value found by the reviewers | _…_ |
