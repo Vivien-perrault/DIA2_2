@@ -63,7 +63,8 @@ CONFIGS = [
     ("L6", "TD 2 routing rule (dashboard variant, first eligible model, fallbacks)", "rule", None, None),
     ("L7", "3-of-5 quorum, TD 1 models (exploratory: two gpt-oss)", "quorum", [M120, M20, QWEN, COHERE, DOTS], 3),
     ("L8", "priced quorum 2-of-3 (gpt-oss-120b, gpt-oss-20b, qwen3.8-27b)", "quorum", [M120, M20, QWEN], 2),
-    ("L9", "escalation of L8: gpt-oss-120b + gpt-oss-20b, qwen3.8-27b called only on disagreement", "escalation",
+    ("L9", "escalation of L8: gpt-oss-120b + gpt-oss-20b, qwen3.8-27b called when the initial pair lacks two matching answers",
+     "escalation",
      [M120, M20, QWEN], 2),
 ]
 
@@ -161,7 +162,9 @@ class Line:
 def cost_line(calls, prices):
     attempts = len(calls)
     failures = sum(1 for c in calls if c["http_status"] != "200")
-    usage = [c for c in calls if c["http_status"] == "200" and c["tokens_prompt"] != "" and c["tokens_completion"] != ""]
+    answered = [c for c in calls if c["http_status"] == "200"]
+    usage = [c for c in answered if c["tokens_prompt"] != "" and c["tokens_completion"] != ""]
+    missing_tokens = len(answered) - len(usage)     # answered call without a token measure: total N/A
     unknown_network = [c for c in calls if c["http_status"] in ("", None)]
     costed = [c for c in usage if prices.get((c["provider"], c["model_requested"]))]
     tin = sum(int(c["tokens_prompt"]) for c in usage)
@@ -170,7 +173,15 @@ def cost_line(calls, prices):
     for c in costed:
         pin, pout, _, _ = prices[(c["provider"], c["model_requested"])]
         subtotal += (int(c["tokens_prompt"]) * pin + int(c["tokens_completion"]) * pout) / 1_000_000
-    complete = len(costed) == len(usage) and not unknown_network
+    complete = len(costed) == len(usage) and not missing_tokens and not unknown_network
+    if complete:
+        known = f"{subtotal:.7f}"
+    elif costed:
+        known = f"{subtotal:.7f} (known subtotal, {len(costed)}/{len(usage)} calls)"
+    else:                                           # nothing priced: no subtotal, never a zero (review C, finding 1)
+        known = f"N/A (0/{len(usage)} calls costed)"
+    if missing_tokens:
+        known += f"; {missing_tokens} answered call(s) without token counters"
     # real spend: native cost when given, else 0 only with free-plan evidence, refused calls cost 0
     evidence = set()
     for c in calls:
@@ -183,7 +194,7 @@ def cost_line(calls, prices):
         else:
             evidence.add(GROQ_FREE_EVIDENCE)
     if any(c["http_status"] == "404" for c in calls):
-        evidence.add("HTTP 404 refused calls of the withdrawn model: no token, 0 cost (modified-case-en.md)")
+        evidence.add("Constructed HTTP 404 refusals under modified-case-en.md: no token, 0 cost")
     if any(c["http_status"] == "429" for c in calls):
         evidence.add("HTTP 429 refused calls: no token, 0 cost")
     return {
@@ -191,10 +202,10 @@ def cost_line(calls, prices):
         "costed_attempts": len(costed),
         "coverage": f"{len(costed)}/{len(usage)}" if usage else "N/A (no answered call)",
         "input_tokens": tin, "output_tokens": tout,
-        "api_equivalent_usd_ex_tax": f"{subtotal:.7f}" if complete and usage else ("0.0000000" if not usage else "N/A"),
-        "known_subtotal_usd_ex_tax": (f"N/A (0/{len(usage)} calls costed)" if usage and not costed else
-                                      f"{subtotal:.7f} (known subtotal, {len(costed)}/{len(usage)} calls)"
-                                      if not complete else f"{subtotal:.7f}"),
+        # 0 only when every attempt was refused (no answered call, no token billed); otherwise N/A if incomplete
+        "api_equivalent_usd_ex_tax": (f"{subtotal:.7f}" if complete and usage
+                                      else "0.0000000" if complete and not answered else "N/A"),
+        "known_subtotal_usd_ex_tax": known,
         "api_equivalent_per_question_usd_ex_tax": (f"{subtotal / N_QUESTIONS:.8f}" if complete
                                                    else "N/A"),
         "actual_spend_usd_ex_tax": "0",
@@ -237,6 +248,9 @@ def build(modified=False, details=False):
                 d = vote(props, k if len(members) == len(panel) else 2)
                 value = d["value"] if d["consensus"] else None
                 shown = f"{value} ({d['votes']} votes)" if d["consensus"] else f"abstain (max {d['votes']})"
+                if kind == "escalation":            # review A, finding 6: show who was called
+                    shown += f" [{len(members)} called: " + ", ".join(
+                        "none" if p.value is None else str(p.value) for p in props) + "]"
             else:                                   # routing rule, fallbacks in ORDER
                 value, shown = None, "no answer"
                 for m in ORDER[FAMILY[case]]:
@@ -280,7 +294,8 @@ def build(modified=False, details=False):
         if kind in ("quorum", "escalation") and M120 in panel and M20 in panel:
             limits.append("two gpt-oss models (same family, same provider): correlated errors possible")
         if kind == "rule":
-            limits.append("dashboard variant only (one model, format check); customer/payout checks of the rule not costed")
+            limits.append("dashboard replay of calls and answers only; TD 2 requires a deterministic age check on C10, "
+                          "including on fallback; checks for customer and payout use are not costed")
         if outcome["correct"] + outcome["incorrect"] + outcome["abstentions"] != N_QUESTIONS:
             raise SystemExit(f"{key}: outcomes do not sum to 20")
         row = {"line": key, "configuration": label,
