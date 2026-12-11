@@ -157,7 +157,9 @@ class Line:
 def cost_line(calls, prices):
     attempts = len(calls)
     failures = sum(1 for c in calls if c["http_status"] != "200")
-    usage = [c for c in calls if c["http_status"] == "200" and c["tokens_prompt"] != "" and c["tokens_completion"] != ""]
+    answered = [c for c in calls if c["http_status"] == "200"]
+    usage = [c for c in answered if c["tokens_prompt"] != "" and c["tokens_completion"] != ""]
+    missing_tokens = len(answered) - len(usage)     # answered call without a token measure: total N/A
     unknown_network = [c for c in calls if c["http_status"] in ("", None)]
     costed = [c for c in usage if prices.get((c["provider"], c["model_requested"]))]
     tin = sum(int(c["tokens_prompt"]) for c in usage)
@@ -166,7 +168,15 @@ def cost_line(calls, prices):
     for c in costed:
         pin, pout, _, _ = prices[(c["provider"], c["model_requested"])]
         subtotal += (int(c["tokens_prompt"]) * pin + int(c["tokens_completion"]) * pout) / 1_000_000
-    complete = len(costed) == len(usage) and not unknown_network
+    complete = len(costed) == len(usage) and not missing_tokens and not unknown_network
+    if complete:
+        known = f"{subtotal:.7f}"
+    elif costed:
+        known = f"{subtotal:.7f} (known subtotal, {len(costed)}/{len(usage)} calls)"
+    else:                                           # nothing priced: no subtotal at all, never a zero
+        known = f"N/A (no costed call, 0/{len(usage)} calls)"
+    if missing_tokens:
+        known += f"; {missing_tokens} answered call(s) without token counters"
     # real spend: native cost when given, else 0 only with free-plan evidence, refused calls cost 0
     evidence = set()
     for c in calls:
@@ -188,8 +198,7 @@ def cost_line(calls, prices):
         "coverage": f"{len(costed)}/{len(usage)}" if usage else "N/A (no answered call)",
         "input_tokens": tin, "output_tokens": tout,
         "api_equivalent_usd_ex_tax": f"{subtotal:.7f}" if complete and usage else ("0.0000000" if not usage else "N/A"),
-        "known_subtotal_usd_ex_tax": (f"{subtotal:.7f} (known subtotal, {len(costed)}/{len(usage)} calls)"
-                                      if not complete else f"{subtotal:.7f}"),
+        "known_subtotal_usd_ex_tax": known,
         "api_equivalent_per_question_usd_ex_tax": (f"{subtotal / N_QUESTIONS:.8f}" if complete
                                                    else "N/A"),
         "actual_spend_usd_ex_tax": "0",
